@@ -1,0 +1,79 @@
+quartile,outcome,feature,rows,missing,p10,median,p90,category,category_rows,category_rate
+1,all,annual_income,4600,0,20000.0,21300.0,26800.0,,,
+1,all,employment_length,4600,106,1.2,4.6,9.4,,,
+1,all,existing_monthly_debt,4600,0,156.567,420.655,683.6220000000002,,,
+1,all,credit_utilization,4600,0,0.216,0.457,0.708,,,
+1,all,revolving_balance,4600,60,6481.31,16531.449999999997,33834.939999999995,,,
+1,all,loan_amount,4600,0,5700.0,19550.0,355700.0,,,
+1,all,employment_type,4600,0,,,,full time,3154.0,0.6856521739130435
+1,all,employment_type,4600,0,,,,self employed,738.0,0.16043478260869565
+1,all,employment_type,4600,0,,,,part time,453.0,0.09847826086956522
+1,all,employment_type,4600,0,,,,contract,255.0,0.05543478260869565
+1,all,loan_type,4600,0,,,,personal,1925.0,0.41847826086956524
+1,all,loan_type,4600,0,,,,mortgage,1606.0,0.3491304347826087
+1,all,loan_type,4600,0,,,,credit card,1069.0,0.2323913043478261
+2,all,annual_income,4339,0,29400.0,34300.0,39700.0,,,
+2,all,employment_length,4339,101,1.4,5.2,10.0,,,
+2,all,existing_monthly_debt,4339,0,249.014,631.39,1039.072,,,
+2,all,credit_utilization,4339,0,0.204,0.43,0.683,,,
+2,all,revolving_balance,4339,52,9722.640000000001,24613.2,51476.64000000001,,,
+2,all,loan_amount,4339,0,5400.0,19400.0,340220.0,,,
+2,all,employment_type,4339,0,,,,full time,3040.0,0.7006222631942844
+2,all,employment_type,4339,0,,,,self employed,621.0,0.1431205346854114
+2,all,employment_type,4339,0,,,,part time,441.0,0.10163632173311823
+2,all,employment_type,4339,0,,,,contract,237.0,0.05462088038718599
+2,all,loan_type,4339,0,,,,personal,1754.0,0.4042406084351233
+2,all,loan_type,4339,0,,,,mortgage,1492.0,0.34385803180456326
+2,all,loan_type,4339,0,,,,credit card,1093.0,0.2519013597603134
+3,all,annual_income,4511,0,42400.0,48900.0,56900.0,,,
+3,all,employment_length,4511,120,1.7,5.5,10.1,,,
+3,all,existing_monthly_debt,4511,0,342.34,921.88,1523.13,,,
+3,all,credit_utilization,4511,0,0.194,0.431,0.69,,,
+3,all,revolving_balance,4511,73,13299.7,36153.8,75785.28,,,
+3,all,loan_amount,4511,0,5400.0,18900.0,338700.0,,,
+3,all,employment_type,4511,0,,,,full time,3126.0,0.6929727333185547
+3,all,employment_type,4511,0,,,,self employed,685.0,0.15185103081356682
+3,all,employment_type,4511,0,,,,part time,479.0,0.10618488140101973
+3,all,employment_type,4511,0,,,,contract,221.0,0.04899135446685879
+3,all,loan_type,4511,0,,,,personal,1817.0,0.40279317224562183
+3,all,loan_type,4511,0,,,,mortgage,1561.0,0.3460430059853691
+3,all,loan_type,4511,0,,,,credit card,1133.0,0.2511638217690091
+4,all,annual_income,4550,0,61700.0,75600.0,114900.0,,,
+4,all,employment_length,4550,126,1.6,5.4,10.2,,,
+4,all,existing_monthly_debt,4550,0,556.252,1466.795,2600.776,,,
+4,all,credit_utilization,4550,0,0.181,0.423,0.672,,,
+4,all,revolving_balance,4550,69,20835.6,59264.1,131209.4,,,
+4,all,loan_amount,4550,0,5400.0,18800.0,337739.99999999994,,,
+4,all,employment_type,4550,0,,,,full time,3171.0,0.696923076923077
+4,all,employment_type,4550,0,,,,self employed,695.0,0.15274725274725276
+4,all,employment_type,4550,0,,,,part time,483.0,0.10615384615384615
+4,all,employment_type,4550,0,,,,contract,201.0,0.04417582417582418
+4,all,loan_type,4550,0,,,,personal,1941.0,0.4265934065934066
+4,all,loan_type,4550,0,,,,mortgage,1542.0,0.3389010989010989
+4,all,loan_type,4550,0,,,,credit card,1067.0,0.23450549450549452
+4,defaults,annual_income,54,0,61360.0,68900.0,97060.00000000001,,,
+4,defaults,employment_length,54,0,1.76,4.75,9.870000000000001,,,
+4,defaults,existing_monthly_debt,54,0,519.744,1512.85,2318.69,,,
+4,defaults,credit_utilization,54,0,0.2117,0.4375,0.6574000000000001,,,
+4,defaults,revolving_balance,54,1,24080.0,55959.3,108401.92,,,
+4,defaults,loan_amount,54,0,8640.000000000002,24000.0,338320.0,,,
+4,defaults,employment_type,54,0,,,,full time,34.0,0.6296296296296297
+4,defaults,employment_type,54,0,,,,self employed,14.0,0.25925925925925924
+4,defaults,employment_type,54,0,,,,contract,4.0,0.07407407407407407
+4,defaults,employment_type,54,0,,,,part time,2.0,0.037037037037037035
+4,defaults,loan_type,54,0,,,,personal,34.0,0.6296296296296297
+4,defaults,loan_type,54,0,,,,mortgage,15.0,0.2777777777777778
+4,defaults,loan_type,54,0,,,,credit card,5.0,0.09259259259259259
+4,nondefaults,annual_income,4496,0,61750.0,75700.0,115150.0,,,
+4,nondefaults,employment_length,4496,126,1.6,5.5,10.2,,,
+4,nondefaults,existing_monthly_debt,4496,0,557.44,1466.385,2606.34,,,
+4,nondefaults,credit_utilization,4496,0,0.1805,0.422,0.672,,,
+4,nondefaults,revolving_balance,4496,68,20833.32,59279.8,131303.91000000003,,,
+4,nondefaults,loan_amount,4496,0,5400.0,18700.0,337550.0,,,
+4,nondefaults,employment_type,4496,0,,,,full time,3137.0,0.6977313167259787
+4,nondefaults,employment_type,4496,0,,,,self employed,681.0,0.1514679715302491
+4,nondefaults,employment_type,4496,0,,,,part time,481.0,0.10698398576512455
+4,nondefaults,employment_type,4496,0,,,,contract,197.0,0.043816725978647685
+4,nondefaults,loan_type,4496,0,,,,personal,1907.0,0.42415480427046265
+4,nondefaults,loan_type,4496,0,,,,mortgage,1527.0,0.33963523131672596
+4,nondefaults,loan_type,4496,0,,,,credit card,1062.0,0.2362099644128114

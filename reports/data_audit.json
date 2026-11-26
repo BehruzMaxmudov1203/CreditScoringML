@@ -1,0 +1,251 @@
+{
+  "tables": {
+    "application_metadata (2).csv": {
+      "rows": 89999,
+      "columns": [
+        "customer_ref",
+        "application_id",
+        "application_hour",
+        "application_day_of_week",
+        "account_open_year",
+        "preferred_contact",
+        "referral_code",
+        "account_status_code",
+        "random_noise_1",
+        "num_login_sessions",
+        "num_customer_service_calls",
+        "has_mobile_app",
+        "paperless_billing",
+        "default"
+      ],
+      "missing": {},
+      "duplicate_rows": 0,
+      "nonfinite_observed_numeric_values": {},
+      "unique_nonmissing_customer_keys": 89999,
+      "class_counts": {
+        "0": 85405,
+        "1": 4594
+      }
+    },
+    "demographics.csv": {
+      "rows": 89999,
+      "columns": [
+        "cust_id",
+        "age",
+        "annual_income",
+        "employment_length",
+        "employment_type",
+        "education",
+        "marital_status",
+        "num_dependents"
+      ],
+      "missing": {
+        "employment_length": 2253
+      },
+      "duplicate_rows": 0,
+      "nonfinite_observed_numeric_values": {},
+      "unique_nonmissing_customer_keys": 89999
+    },
+    "financial_ratios.jsonl": {
+      "rows": 89999,
+      "columns": [
+        "cust_num",
+        "monthly_income",
+        "existing_monthly_debt",
+        "monthly_payment",
+        "debt_to_income_ratio",
+        "debt_service_ratio",
+        "payment_to_income_ratio",
+        "credit_utilization",
+        "revolving_balance",
+        "credit_usage_amount",
+        "available_credit",
+        "total_monthly_debt_payment",
+        "annual_debt_payment",
+        "loan_to_annual_income",
+        "total_debt_amount",
+        "monthly_free_cash_flow"
+      ],
+      "missing": {
+        "revolving_balance": 1377
+      },
+      "duplicate_rows": 0,
+      "nonfinite_observed_numeric_values": {},
+      "unique_nonmissing_customer_keys": 89999
+    },
+    "loan_details.xlsx": {
+      "rows": 89999,
+      "columns": [
+        "customer_id",
+        "loan_type",
+        "loan_amount",
+        "loan_term",
+        "interest_rate",
+        "loan_purpose",
+        "loan_to_value_ratio",
+        "origination_channel",
+        "loan_officer_id",
+        "marketing_campaign"
+      ],
+      "missing": {},
+      "duplicate_rows": 0,
+      "nonfinite_observed_numeric_values": {},
+      "unique_nonmissing_customer_keys": 89999
+    },
+    "merged.csv": {
+      "rows": 89999,
+      "columns": [
+        "credit_score",
+        "oldest_credit_line_age",
+        "oldest_account_age_months",
+        "num_delinquencies_2yrs",
+        "num_public_records",
+        "num_collections",
+        "num_credit_accounts",
+        "total_credit_limit",
+        "num_inquiries_6mo",
+        "recent_inquiry_count",
+        "account_diversity_index",
+        "total_delinquencies",
+        "credit_utilization_ratio",
+        "recent_inquiry_ratio",
+        "total_recent_inquiries",
+        "id",
+        "age",
+        "annual_income",
+        "employment_length",
+        "education",
+        "marital_status",
+        "num_dependents",
+        "age_group",
+        "employment_length_group",
+        "dependents_level",
+        "employment_type_clean_full_time",
+        "employment_type_clean_part_time",
+        "employment_type_clean_self_employed",
+        "monthly_income",
+        "existing_monthly_debt",
+        "monthly_payment",
+        "debt_to_income_ratio",
+        "debt_service_ratio",
+        "payment_to_income_ratio",
+        "credit_utilization",
+        "credit_usage_amount",
+        "available_credit",
+        "total_monthly_debt_payment",
+        "loan_to_annual_income",
+        "total_debt_amount",
+        "monthly_free_cash_flow",
+        "income_remaining_after_debt",
+        "income_remaining_after_all_payments",
+        "free_cashflow_ratio",
+        "debt_burden_ratio",
+        "utilization_beyond_safe_zone",
+        "high_payment_burden",
+        "debt_utilization_interaction",
+        "payment_utilization_interaction",
+        "state",
+        "regional_unemployment_rate",
+        "regional_median_income",
+        "regional_median_rent",
+        "housing_price_index",
+        "cost_of_living_index",
+        "previous_zip_code",
+        "loan_amount",
+        "loan_term",
+        "interest_rate",
+        "loan_to_value_ratio",
+        "loan_type_clean",
+        "secured_status",
+        "term_category",
+        "loan_risk_category",
+        "loan_purpose_risk",
+        "num_customer_service_calls",
+        "has_mobile_app",
+        "paperless_billing",
+        "default",
+        "login_to_calls_ratio",
+        "account_age",
+        "high_activity_flag",
+        "login_activity_level",
+        "calls_level",
+        "account_status_code_te",
+        "application_day_of_week",
+        "preferred_contact_Email",
+        "preferred_contact_Mail",
+        "preferred_contact_Phone",
+        "application_period_afternoon",
+        "application_period_evening",
+        "application_period_morning",
+        "application_period_night",
+        "login_activity_level_low",
+        "login_activity_level_medium",
+        "login_activity_level_high",
+        "calls_level_high",
+        "calls_level_low",
+        "application_period_evening.1",
+        "application_period_morning.1",
+        "application_period_night.1"
+      ],
+      "missing": {
+        "age_group": 89999,
+        "employment_length_group": 89999,
+        "dependents_level": 89999
+      },
+      "duplicate_rows": 0,
+      "nonfinite_observed_numeric_values": {},
+      "unique_nonmissing_customer_keys": 89999,
+      "class_counts": {
+        "0": 85405,
+        "1": 4594
+      }
+    }
+  },
+  "legacy_merged": {
+    "duplicate_header_names": [],
+    "duplicate_values_for_repeated_names": {
+      "application_period_evening.1": true,
+      "application_period_morning.1": true,
+      "application_period_night.1": true
+    },
+    "all_missing_columns": [
+      "age_group",
+      "employment_length_group",
+      "dependents_level"
+    ],
+    "joined_label_rows": 89999,
+    "labels_matching": 89999,
+    "rows_matching_global_status_default_rate": 89999
+  },
+  "benchmark": {
+    "rows": 89999,
+    "columns": [
+      "annual_income",
+      "employment_length",
+      "existing_monthly_debt",
+      "credit_utilization",
+      "revolving_balance",
+      "loan_amount",
+      "employment_type",
+      "loan_type",
+      "default"
+    ],
+    "missing": {
+      "employment_length": 2253,
+      "revolving_balance": 1377
+    },
+    "duplicate_rows": 0,
+    "nonfinite_observed_numeric_values": {},
+    "class_counts": {
+      "0": 85405,
+      "1": 4594
+    },
+    "duplicate_predictor_rows": 0,
+    "sha256": {
+      "application_metadata (2).csv": "78e78a47444d52da99a237beefd4aa7378d17663e70f00fd6e4730a6a16c4439",
+      "demographics.csv": "00f8dd91e1844e2f4cb31fe4c4a9f117900b69a713fb5ddce7fcdb2c9545f0a0",
+      "financial_ratios.jsonl": "f78c1fa23967a0c5e9e41fd3093a40bab79c83a92f67b5e3f55a08a21a342ae9",
+      "loan_details.xlsx": "aba7ed4a3b4e4b805e703b739efa5cab036cec709fed7c0a2710b4668e8ac94a"
+    }
+  }
+}

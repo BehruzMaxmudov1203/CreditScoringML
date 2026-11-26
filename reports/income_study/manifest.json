@@ -1,0 +1,32 @@
+{
+  "model_sha256": "088748fc61ada9d59967d7ec8e4278b9350a771d6197eb682a9d3e725f3397cc",
+  "sources_sha256": {
+    "application_metadata (2).csv": "78e78a47444d52da99a237beefd4aa7378d17663e70f00fd6e4730a6a16c4439",
+    "demographics.csv": "00f8dd91e1844e2f4cb31fe4c4a9f117900b69a713fb5ddce7fcdb2c9545f0a0",
+    "financial_ratios.jsonl": "f78c1fa23967a0c5e9e41fd3093a40bab79c83a92f67b5e3f55a08a21a342ae9",
+    "loan_details.xlsx": "aba7ed4a3b4e4b805e703b739efa5cab036cec709fed7c0a2710b4668e8ac94a"
+  },
+  "reference_metrics_sha256": "ecb4dc0d49752bd0a4a7fe456cfa43c5ce1d86aaa5b30f2525bb37050d5b15b3",
+  "prior_validation_sha256": "1bab6c1f0b5f2757bb11d0d00304c6ee966d2901b2d75c87a2d2e6b9afb8db1e",
+  "ordered_test_customer_keys_sha256": "96ed9d366b6feee5d01031a8aaa784e542dc9dbad953c716771feb7745965eed",
+  "income_boundaries": [
+    28200.0,
+    41100.0,
+    59200.0
+  ],
+  "threshold": 0.06048580787576914,
+  "training_rows": 53999,
+  "validation_rows": 18000,
+  "holdout_rows": 18000,
+  "holdout_scores_reproduced": true,
+  "last_publication_reuses_original_model": true,
+  "permutation_repeats": 16,
+  "seed": 42,
+  "income_imputation_median": 41100.0,
+  "legacy_merged_sha256": "45bf1179a08820e5fb15c36dcc242f393411111ba4b3cb0fcd1b9467bb35c2bc",
+  "legacy_matching_labels_aligned_to_benchmark": 89999,
+  "legacy_missing_labels_aligned_to_benchmark": 0,
+  "legacy_matching_q4_holdout_defaults": 54,
+  "benchmark_duplicate_feature_rows": 0,
+  "alternative_scoring_split": "validation"
+}

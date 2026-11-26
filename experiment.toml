@@ -1,0 +1,8 @@
+[experiment]
+seed = 42
+validation_fraction = 0.20
+test_fraction = 0.20
+cv_folds = 5
+threshold_beta = 2.0
+permutation_repeats = 8
+bootstrap_repeats = 500

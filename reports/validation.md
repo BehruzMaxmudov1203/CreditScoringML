@@ -74,7 +74,7 @@ The reference threshold sends **27.5% of applications** to review, about **8.4 r
 
 ## Subgroups and fairness assessment
 
-The demographics file includes directly recorded age, education, marital status, and dependent count. The dataset's origin, status as personal or synthetic data, and authorization for demographic analysis are undocumented. Age-specific and other demographic outcome comparisons were therefore left unevaluated. The reported slices use model inputs only. Income cut points (28,200, 41,100, and 59,200 in source units) were taken from training; all slices use the reference threshold. The CSV includes counts, AP, ROC-AUC, Brier score, and pointwise 95% Wilson intervals for FPR and FNR. [Subgroup results](validation/subgroups.csv)
+The demographics file includes directly recorded age, education, marital status, and dependent count. The dataset's original source, status as personal or synthetic data, and authorization for demographic analysis are undocumented. Age-specific and other demographic outcome comparisons were therefore left unevaluated. The reported slices use model inputs only. Income cut points (28,200, 41,100, and 59,200 in source units) were taken from training; all slices use the reference threshold. The CSV includes counts, AP, ROC-AUC, Brier score, and pointwise 95% Wilson intervals for FPR and FNR. [Subgroup results](validation/subgroups.csv)
 
 | Test group | Rows | Defaults | Alert rate | FPR | FNR |
 | --- | ---: | ---: | ---: | ---: | ---: |

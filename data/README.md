@@ -1,14 +1,15 @@
 # Dataset documentation
 
-This datasheet describes the files in `data/` as they are bundled with the repository. Every number below was computed from these files (SHA-256 fingerprints at the end) with the project loader or with pandas. Statements are labelled as **verified** (checked against the files), **assumption** (adopted by the benchmark but not verifiable here), or **unknown**.
+This datasheet describes the files in `data/` as they are bundled with the repository. Every number below was computed from these files (SHA-256 fingerprints at the end) with the project loader or with pandas. Statements are labelled as **verified** (checked against the files), **reported** (stated by the repository author, not checkable from the files), **assumption** (adopted by the benchmark but not verifiable here), or **unknown**.
 
 ## Provenance and licence
 
 | Question | Status |
 | --- | --- |
-| Upstream source or publisher | **Unknown.** No source, citation, or download location is recorded in the repository or in the files. The repository is the only verifiable origin. |
-| Licence and terms of use | **Unknown.** No licence accompanies the data. No right to redistribute or reuse the data can be inferred. |
-| Real people, or synthetic records | **Unknown.** See the observations below. |
+| Immediate source | **Reported.** The dataset was obtained from the course materials of Anvar Narzullaev's Data Science course and used for learning and project development. The files themselves record no source or citation. |
+| Original creator or publisher | **Unknown; not independently verified.** The course materials are how the data reached this project. They do not establish who created or first published the dataset. |
+| Licence and redistribution permissions | **Unknown; not independently verified.** No licence accompanies the data. Receiving data as course material does not by itself grant a right to reuse or redistribute it. |
+| Real people, or synthetic records | **Unknown.** No claim is made that the data represent real or production banking records. See the observations below. |
 | Country, currency, lender, and collection period | **Unknown.** Monetary columns carry `$` signs in some rows, but no currency or country is documented. Nothing in the data establishes a German, EU, or other population. |
 | Definition of `default` | **Unknown.** The days-past-due rule, observation window, and how the label was ascertained are not documented. |
 | Sampling | **Unknown.** Whether rejected or withdrawn applications are excluded, and how rows were selected, is not documented. |
@@ -21,7 +22,7 @@ This datasheet describes the files in `data/` as they are bundled with the repos
 - Customer keys form the contiguous range 10000–99998 in all four tables.
 - `revolving_balance` is missing in 1,377 rows, but `credit_usage_amount` in the same table is complete and equals `revolving_balance` in every row where both are observed.
 
-These patterns are typical of teaching or benchmark datasets with injected formatting noise. They do not establish where the data came from. Until provenance is documented, treat results as a methodological benchmark on this snapshot, not as evidence about any real lending population.
+These patterns are typical of teaching or benchmark datasets with injected formatting noise. They are consistent with the data's use as course material, but they do not establish who created it. The dataset is used for educational and experimental purposes. Until its original source is documented, treat results as a methodological benchmark on this snapshot, not as evidence about any real lending population.
 
 ## Files and relationships
 
@@ -107,7 +108,7 @@ Verifying availability would require, for each field, a capture timestamp compar
 
 | Verified facts | Assumptions made by the benchmark | Unknown |
 | --- | --- | --- |
-| Row counts, keys, one-to-one joins, label counts, missingness, ranges, formats, and category spellings listed above | Each key is one independent application, and the label refers to that application's loan | Source, licence, and whether the records describe real people |
+| Row counts, keys, one-to-one joins, label counts, missingness, ranges, formats, and category spellings listed above | Each key is one independent application, and the label refers to that application's loan | Original creator, licence, redistribution permissions, and whether the records describe real people |
 | The derived-field identities listed above | All monetary columns share one currency and unit | Country, currency, and collection period |
 | The `merged.csv` target leak | A random stratified split is a meaningful holdout for this snapshot | Default definition, horizon, and censoring |
 | SHA-256 fingerprints below | Missing values are handled adequately by median imputation | Feature timing, and requested versus booked loan terms |

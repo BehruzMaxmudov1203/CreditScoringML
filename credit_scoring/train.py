@@ -1,12 +1,19 @@
-"""Train and evaluate the credit scoring benchmark, then persist one complete run."""
+"""Train and evaluate the credit scoring benchmark, then persist one complete run.
+
+Protocol: model families and hyperparameters are compared by cross-validated
+average precision on the training split only. The validation split then chooses
+between raw and sigmoid-calibrated probabilities (Brier score) and sets the alert
+threshold (maximum F-beta). Both decisions are frozen before the test split is
+scored once.
+"""
 
 import argparse
 from dataclasses import asdict
 from importlib.metadata import version
 import json
+import logging
 from pathlib import Path
 import platform
-import shutil
 from tempfile import TemporaryDirectory
 
 import joblib
@@ -24,12 +31,14 @@ from .evaluation import bootstrap_intervals, choose_threshold, operating_point, 
 from .models import compare_models
 from .plots import plot_evaluation, plot_importance
 
+logger = logging.getLogger(__name__)
+
 
 def train(data_dir: Path, output_dir: Path, config: ExperimentConfig) -> dict:
     """Select on training folds, set the decision on validation, and score one holdout."""
     if output_dir.exists():
         raise FileExistsError(f"Output already exists: {output_dir}. Choose a new output directory.")
-    print("Loading the four source tables and validating customer joins", flush=True)
+    logger.info("Loading the four source tables and validating customer joins")
     fingerprints = source_fingerprints(data_dir)
     X, y = load_dataset(data_dir)
     if fingerprints != source_fingerprints(data_dir):
@@ -43,7 +52,7 @@ def train(data_dir: Path, output_dir: Path, config: ExperimentConfig) -> dict:
         searches, comparison = compare_models(X_train, y_train, cv, config.seed)
         best_name = str(comparison.iloc[0]["model"])
         raw = searches[best_name].best_estimator_
-        print(f"Selected {best_name}; fitting sigmoid calibration on out-of-fold training scores", flush=True)
+        logger.info("Selected %s; fitting sigmoid calibration on out-of-fold training scores", best_name)
         sigmoid = CalibratedClassifierCV(clone(raw), method="sigmoid", cv=cv, ensemble=False)
         sigmoid.fit(X_train, y_train)
         estimators = {"raw": raw, "sigmoid": sigmoid}
@@ -55,7 +64,7 @@ def train(data_dir: Path, output_dir: Path, config: ExperimentConfig) -> dict:
         val_p = val_probabilities[calibration]
         threshold = choose_threshold(y_val, val_p, config.threshold_beta)
         artifact = ModelArtifact(chosen, best_name, calibration, threshold)
-        print(f"Validation selected {calibration} probabilities and threshold {threshold:.6f}", flush=True)
+        logger.info("Validation selected %s probabilities and threshold %.6f", calibration, threshold)
 
         explanation = permutation_importance(
             chosen, X_val, y_val, scoring="average_precision", n_repeats=config.permutation_repeats,
@@ -75,7 +84,7 @@ def train(data_dir: Path, output_dir: Path, config: ExperimentConfig) -> dict:
         coefficients["abs_coefficient"] = coefficients["coefficient"].abs()
         coefficients = coefficients.sort_values("abs_coefficient", ascending=False)
 
-        print("Evaluating the fixed model and threshold on the test partition", flush=True)
+        logger.info("Evaluating the fixed model and threshold on the test partition")
         X_test, y_test = splits["test"]
         test_probabilities = {name: model.predict_proba(X_test)[:, 1] for name, model in estimators.items()}
 
@@ -135,6 +144,7 @@ def main() -> None:
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/reference"))
     args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     try:
         metrics = train(args.data_dir, args.output_dir, ExperimentConfig.from_toml(args.config))
     except (OSError, ValueError, KeyError, ImportError) as error:

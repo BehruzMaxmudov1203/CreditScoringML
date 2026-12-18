@@ -25,3 +25,47 @@ The audit began with a source snapshot containing 19 notebooks, 20 tabular files
 The old README asserted ROC-AUC 0.87 without an experiment identifier, prediction file, data split, or saved model. The highest saved ROC-AUC found for the 89,999-row merged table was 0.8071 in `model_train_pred.ipynb` for LightGBM. Its preprocessing used the whole table before the split and its early stopping reused the test labels. Higher saved scores on the separate 1,000-row challenge table are a different experiment. The 0.87 claim remains unverified and was removed. The [reference metrics](reference/metrics.json) give the measured results for the new benchmark.
 
 The maintained notebook summarizes class balance and missing values using the same loader as training. The reference figures come from the training command. [Data overview notebook](../notebooks/data_overview.ipynb)
+
+## Follow-up audit (December 2026)
+
+The second review covered every module: data loading and validation, target construction, the split, fold-local preprocessing, cross-validation and tuning, calibration, threshold selection, test evaluation, bootstrap intervals, artifact loading, batch prediction, and the diagnostics in `validate.py` and `income_study.py`. The historical findings above are unchanged.
+
+### Reproduction
+
+In a clean virtual environment built from `requirements.txt` (macOS x86_64, Python 3.12.10), `train`, `validate`, and `income_study` were re-run from scratch, first with the original code and again after the changes below. Both times the model bundle had the published SHA-256 (`088748fc…397cc`). All 25 published CSV, PNG, and manifest files in `reference/`, `validation/`, and `income_study/` were byte-identical, as was `data_audit.json`. `reference/metrics.json` matched in every value; only the recorded OS patch version differed. Training took about 3 minutes.
+
+### Methodology checks with no defect found
+
+| Check | Evidence |
+| --- | --- |
+| Test isolation | The test split is scored only after the model, calibration, and threshold are fixed. A new end-to-end test retrains with the test rows' features and labels scrambled. The fitted bundle, CV table, permutation importance, and validation metrics remain byte-identical. |
+| Fold-local preprocessing | Imputation, scaling, and encoding live inside each `GridSearchCV` pipeline. Calibration uses out-of-fold training scores, and the base model is refitted on the training split only. Tests confirm that fitted statistics come from training rows. |
+| Split | Seeded, stratified, disjoint, and keyed by customer. The split is reproduced exactly by later diagnostics, which verify a fingerprint of the ordered holdout keys. |
+| Class mapping and probabilities | Bundles must have classes `[0, 1]`. Column 1 is the default probability. Predictions are now also checked to be finite and within [0, 1]. |
+| Feature order | `validate_features` reorders columns to the schema, and the transformer selects by name. A test confirms that permuted input columns give identical scores. |
+| Changed-row counts in `robustness.csv` | Verified correct. A cell counts as changed when exactly one side is missing, or both are observed and differ. Missing-to-missing cells and values a perturbation leaves unchanged (zero balances scaled by 1.2, utilization already at 1.0) are not counted. Independent recounts match the published values: 3,502 and 3,544 for the masking scenarios with pre-existing missing values, 17,734 for revolving balance, and 17,973 for utilization. The logic now lives in a named, tested helper (`changed_rows`) that rejects reordered or reshaped frames, because scores are compared by position. |
+| Calibration bins, Wilson and Newcombe intervals, subgroup denominators, and Jensen–Shannon bins | Re-derived by hand on small cases and covered by tests. Empty bins are kept, sparse bins are flagged, and income cutoffs come from training. |
+
+Observations that are not defects, now documented in [evaluation.md](evaluation.md): the top three model families are within one fold standard deviation of each other in CV AP. The bootstrap intervals cover test-sample noise only, not retraining variability. The out-of-fold calibration scores come from the same folds used for hyperparameter choice. The resulting optimism is likely negligible for a two-parameter calibrator, and the choice to calibrate was confirmed on validation.
+
+### Defects fixed
+
+None of these defects affected the published numbers, because none of the failing inputs occur in the reference run. Each fix has a regression test, and the confirmed failures were reproduced against the original code.
+
+| Defect | Effect before the fix | Fix |
+| --- | --- | --- |
+| `evaluation.operating_point` divided by zero for a slice with a single class | `ZeroDivisionError` instead of a result | Undefined rates are reported as `None` |
+| `income_study.group_metrics` computed F2 as 0/0 for a slice with no defaults and no alerts, and computed ranking metrics for single-class slices | `ZeroDivisionError` or a scikit-learn `ValueError` | F2 and ranking metrics are `None` when undefined, and quartiles without both classes get a clear error |
+| `ExperimentConfig` accepted booleans (`threshold_beta = true` silently became β = 1, which is F1), and non-numeric values produced a misleading "incomplete table" message | Silent protocol change, or a confusing error | Strict numeric type checks, with missing and unknown keys named |
+| `load_artifact` let some corrupt-file errors (for example `struct.error` from a truncated pickle) escape | Raw traceback from the prediction CLI | Any deserialization failure becomes a clear "not a readable model bundle" error |
+
+### Other changes
+
+- Model bundles: added load-time checks of the fitted feature schema against the code's schema, and clearer version-mismatch messages. Thresholds and calibration labels are validated when a bundle is constructed. The on-disk format is unchanged (`ARTIFACT_VERSION = 1`), so the published bundle hash still reproduces.
+- Progress messages now go through `logging` to standard error; results stay on standard output. Metric inputs are validated (finite probabilities in [0, 1], binary labels).
+- Tests grew from 19 to 69. The new tests cover configuration, artifacts, the CLIs, evaluation, diagnostics, and end-to-end synthetic training (output completeness, bit-for-bit repeatability, and test isolation). Coverage was not measured. A GitHub Actions workflow runs the suite on Python 3.12 for every push and pull request.
+- Documentation: a datasheet ([data/README.md](../data/README.md)), an evaluation guide ([evaluation.md](evaluation.md)), and a restructured README.
+
+### Still unresolved
+
+The data's provenance, licence, default definition, outcome horizon, and feature timing remain undocumented. The bundled files can neither establish nor rule out these properties.

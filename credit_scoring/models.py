@@ -1,5 +1,6 @@
 """Fold-local preprocessing and model comparison."""
 
+import logging
 from typing import Any
 
 import pandas as pd
@@ -15,6 +16,8 @@ from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardSc
 from sklearn.tree import DecisionTreeClassifier
 
 from .data import CATEGORICAL, NUMERIC, validate_features
+
+logger = logging.getLogger(__name__)
 
 
 def make_pipeline(classifier: ClassifierMixin) -> Pipeline:
@@ -69,11 +72,15 @@ def candidates(seed: int) -> dict[str, tuple[ClassifierMixin, dict[str, list[Any
 def compare_models(
     X: pd.DataFrame, y: pd.Series, cv: StratifiedKFold, seed: int
 ) -> tuple[dict[str, GridSearchCV], pd.DataFrame]:
-    """Compare candidates by mean training-fold AP and retain the fitted searches."""
+    """Compare candidates by mean training-fold AP and retain the fitted searches.
+
+    Every candidate is a full pipeline, so imputation, scaling, and encoding are
+    refitted inside each training fold and never see the held-out fold.
+    """
     searches = {}
     rows = []
     for name, (classifier, grid) in candidates(seed).items():
-        print(f"Cross-validating {name}", flush=True)
+        logger.info("Cross-validating %s", name)
         search = GridSearchCV(
             make_pipeline(classifier), grid, cv=cv,
             scoring={"ap": "average_precision", "roc_auc": "roc_auc"},

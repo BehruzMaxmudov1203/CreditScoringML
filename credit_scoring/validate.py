@@ -4,6 +4,7 @@ import argparse
 from dataclasses import asdict
 from hashlib import file_digest, sha256
 import json
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -26,6 +27,8 @@ WILSON_Z = 1.959963984540054
 STRESS_FRACTION = .20
 MIN_BIN_ROWS = 100
 MIN_GROUP_CLASS_COUNT = 20
+
+logger = logging.getLogger(__name__)
 
 
 def wilson(events: int, count: int) -> tuple[float | None, float | None]:
@@ -124,7 +127,10 @@ def paired_brier_intervals(
 
 
 def alert_metrics(y: pd.Series, p: Probabilities, threshold: float) -> dict:
-    """Flatten operating-point metrics for population and subgroup reporting."""
+    """Flatten operating-point metrics for population and subgroup reporting.
+
+    F2 is reported by definition here, independent of the configured threshold beta.
+    """
     row = operating_point(y, p, threshold, beta=2)
     (tn, fp), (fn, tp) = row.pop("confusion_matrix")
     row["f2"] = row.pop("f_beta")
@@ -202,10 +208,31 @@ def distribution_diagnostics(train: pd.DataFrame, test: pd.DataFrame) -> pd.Data
     return pd.DataFrame(rows)
 
 
+def changed_rows(original: pd.DataFrame, perturbed: pd.DataFrame) -> int:
+    """Count rows in which at least one feature differs after a perturbation.
+
+    A cell counts as changed when exactly one side is missing, or both sides are
+    observed and unequal. A cell that is missing before and after is unchanged,
+    as is a value that a perturbation maps to itself (for example a zero balance
+    scaled by 1.2, or a utilization of 1.0 capped at 1.0). The two frames must
+    share the same row labels, row order, and columns, because perturbed scores
+    are compared with the original scores by position.
+    """
+    if not perturbed.index.equals(original.index) or not perturbed.columns.equals(original.columns):
+        raise ValueError("A perturbed frame must keep the original row order and columns")
+    differs = (original.notna() | perturbed.notna()) & ~original.eq(perturbed)
+    return int(differs.any(axis=1).sum())
+
+
 def robustness_diagnostics(
     X: pd.DataFrame, y: pd.Series, p: Probabilities, artifact: ModelArtifact, seed: int
 ) -> pd.DataFrame:
-    """Perturb validation inputs and retain the reference model and labels."""
+    """Perturb validation inputs and retain the reference model and labels.
+
+    Each scenario reports how many rows actually changed, ranking and probability
+    metrics, alert metrics at the frozen threshold, and score and alert changes
+    relative to the unperturbed scores ``p`` (aligned with the rows of ``X``).
+    """
     random = np.random.default_rng(seed)
     sample = random.choice(len(X), size=int(STRESS_FRACTION * len(X)), replace=False)
     threshold = artifact.threshold
@@ -213,12 +240,12 @@ def robustness_diagnostics(
     rows = []
 
     def record(scenario: str, change: pd.DataFrame) -> None:
+        affected = changed_rows(X, change)
         scores = estimator.predict_proba(change)[:, 1]
         absolute = np.abs(scores - p)
-        affected = (X.notna() | change.notna()) & ~X.eq(change)
         point = alert_metrics(y, scores, threshold)
         rows.append({
-            "scenario": scenario, "rows_with_changed_inputs": int(affected.any(axis=1).sum()),
+            "scenario": scenario, "rows_with_changed_inputs": affected,
             **probability_metrics(y, scores), **point,
             "mean_absolute_score_change": absolute.mean(), "p95_absolute_score_change": np.quantile(absolute, .95),
             "max_absolute_score_change": absolute.max(),
@@ -287,7 +314,7 @@ def validate(data_dir: Path, model: Path, reference_path: Path, output: Path) ->
             or artifact.threshold != reference["validation"]["at_selected_threshold"]["threshold"]):
         raise ValueError("Model identity, calibration, or threshold differs from the reference")
 
-    print("Reconstructing the original split", flush=True)
+    logger.info("Reconstructing the original split")
     splits = split_dataset(*load_dataset(data_dir), config)
     if source_fingerprints(data_dir) != fingerprints:
         raise ValueError("Training sources changed while loading")
@@ -313,7 +340,7 @@ def validate(data_dir: Path, model: Path, reference_path: Path, output: Path) ->
         ])
         subgroups, income_cuts = subgroup_diagnostics(train, test, y_test, predictions["test"]["sigmoid"], threshold)
         distributions = distribution_diagnostics(train, test)
-        print("Scoring fixed perturbations on validation", flush=True)
+        logger.info("Scoring fixed perturbations on validation")
         stress = robustness_diagnostics(val, y_val, predictions["validation"]["sigmoid"], artifact, config.seed)
         order = np.random.default_rng(config.seed).permutation(len(val))
         reverse_scores = artifact.estimator.predict_proba(val.iloc[order])[:, 1][np.argsort(order)]
@@ -364,6 +391,7 @@ def main() -> None:
     parser.add_argument("--reference-metrics", type=Path, default=Path("reports/reference/metrics.json"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/validation"))
     args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     try:
         validate(args.data_dir, args.model, args.reference_metrics, args.output_dir)
     except (OSError, KeyError, ValueError) as error:

@@ -6,7 +6,7 @@
 
 CreditScoringML is a reproducible binary-classification benchmark for loan default on the data bundled with this repository. It compares four scikit-learn model families against a prevalence baseline under a leakage-safe protocol. It calibrates the selected model's probabilities and measures the trade-off between missed defaults and unnecessary reviews at a frozen threshold. The project began as a set of exploratory notebooks with leakage problems. It was rebuilt as a tested Python package after a technical audit ([audit](reports/audit.md)).
 
-**Scope.** This is a methodological research project on one data snapshot of unknown provenance. It is not a validated credit-scoring system, it is not calibrated to any country or lender, and it must not be used for lending decisions.
+**Scope.** This is a methodological research project on one educational data snapshot whose original creator and licence are unverified. It is not a validated credit-scoring system, it is not calibrated to any country or lender, and it must not be used for lending decisions.
 
 ## 2. Research question
 
@@ -14,7 +14,18 @@ Using eight financial, employment, and loan attributes, how well can a model **r
 
 ## 3. Dataset and provenance limitations
 
-The four source tables join one-to-one into 89,999 records, of which 4,594 (5.10%) are labelled as defaults. The repository is the only verifiable origin. **The upstream source, licence, collection period, country, and whether the records are real or synthetic are undocumented.** The default definition and outcome horizon are also undocumented. Several verified patterns are consistent with a constructed teaching dataset: a column named `random_noise_1`, evenly distributed spelling variants, and injected currency formatting. None of these proves its origin.
+The four source tables join one-to-one into 89,999 records, of which 4,594 (5.10%) are labelled as defaults.
+
+**Dataset source.** The dataset was obtained from the course materials of Anvar Narzullaev's Data Science course, and was used for learning and project development. The original dataset creator, publication source, licence, and redistribution permissions have not been independently verified. The dataset is therefore used here for educational and experimental purposes, and no claim is made that it represents real or production banking data.
+
+| Provenance question | Status |
+| --- | --- |
+| Immediate source (how the data reached this project) | Course materials of Anvar Narzullaev's Data Science course (author's account) |
+| Original creator or publisher | Unknown; not independently verified |
+| Licence and redistribution permissions | Unknown; not independently verified |
+| Real or synthetic records | Unknown |
+
+The collection period, country, default definition, and outcome horizon are also undocumented. Several verified patterns are consistent with a constructed teaching dataset: a column named `random_noise_1`, evenly distributed spelling variants, and injected currency formatting. None of these proves its origin.
 
 Full datasheet, covering every column, the joins, cleaning rules, exclusions, fingerprints, and facts versus assumptions: **[data/README.md](data/README.md)**.
 
@@ -109,7 +120,7 @@ The selected threshold catches 64% of defaults, but precision is low: about 8.4 
 
 ## 12. Limitations
 
-- **Provenance and label.** The source, licence, default definition, and horizon are unknown. Scores are probabilities of the bundled label within this snapshot.
+- **Provenance and label.** The data came from course materials, but its original creator, licence, default definition, and horizon are unknown or unverified. Scores are probabilities of the bundled label within this snapshot.
 - **Leakage cannot be ruled out.** Application-time availability is unverified for all eight features. There are no timestamps, so temporal validation is impossible and the random holdout cannot detect drift.
 - **No external validity.** The results have not been validated for any country, lender, or period, including Germany or the EU.
 - **Modest ranking and low precision.** ROC-AUC is 0.76 and precision at the selected threshold is 12%. Model-family differences are within noise.
@@ -124,7 +135,7 @@ The selected threshold catches 64% of defaults, but precision is low: about 8.4 
 | "ROC-AUC 0.87" in the original README | **Unverified.** No evidence was found, and the claim was removed ([audit](reports/audit.md#the-historical-roc-auc-claim)). |
 | Corrected reference experiment | The protocol above. All published reports in `reports/` come from it. |
 | Confirmed results | Re-run from a clean environment on 2026-12-18 (macOS x86_64, Python 3.12.10, pinned requirements). The model file hash and every published CSV and PNG in `reports/reference`, `reports/validation`, and `reports/income_study` were reproduced bit for bit, as were both diagnostic manifests. `reference/metrics.json` matched in every value; only the recorded OS patch version differed. |
-| Not verified | Data provenance, licence, and label definition; feature timing; any external or temporal validity; byte-identical results on other operating systems or CPU architectures. |
+| Not verified | The data's original creator, licence, redistribution permissions, and label definition; feature timing; any external or temporal validity; byte-identical results on other operating systems or CPU architectures. |
 
 Every run records package versions, the configuration, and SHA-256 fingerprints of the four inputs. The validation step refuses to run unless the model reproduces the reference metrics (to 1e-10) and confusion matrices.
 
@@ -191,5 +202,5 @@ The input is a UTF-8 CSV with the eight feature columns in any order. Blank cell
 ## 19. Licence and data-use notes
 
 - **Code:** the repository does not yet include a licence file. Until the author adds one, default copyright applies.
-- **Data:** the licence and terms of use of the bundled data are unknown, and no right to reuse or redistribute it is implied. Whether the records describe real people is unknown. If they do, data-protection law (for example the GDPR) would govern any further processing.
+- **Data:** the dataset was obtained from Data Science course materials (see [section 3](#3-dataset-and-provenance-limitations)). Its original creator, licence, and redistribution permissions have not been verified, and no right to reuse or redistribute it is implied. Whether the records describe real people is unknown. If they do, data-protection law (for example the GDPR) would govern any further processing.
 - **Use:** the model and results are for research and education only and must not inform decisions about real applicants.

@@ -69,3 +69,7 @@ None of these defects affected the published numbers, because none of the failin
 ### Still unresolved
 
 The data's provenance, licence, default definition, outcome horizon, and feature timing remain undocumented. The bundled files can neither establish nor rule out these properties.
+
+### Provenance update (18 December 2026)
+
+The repository author reports that the dataset was obtained from the course materials of Anvar Narzullaev's Data Science course. This identifies the immediate source only. The original creator or publisher, the licence, and redistribution permissions have not been independently verified. The default definition, outcome horizon, and feature timing also remain undocumented. No claim is made that the data represent real or production banking records. The technical findings above are unchanged. [Dataset documentation](../data/README.md#provenance-and-licence)

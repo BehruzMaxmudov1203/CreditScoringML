@@ -69,7 +69,7 @@ The test-set results at other thresholds (0.02 to 0.5) are listed in [validation
 - The AP and ROC-AUC intervals come from 500 bootstrap resamples of the test rows, drawn separately within each class. They capture **sampling noise of the evaluation set for this one fitted model**. They do not include variability from retraining on a different sample, from the random split, or from hyperparameter selection.
 - Training-sample variability is visible in the cross-validation standard deviations of about 0.01 AP. That is comparable to the gaps between model families.
 - The precision and recall intervals above are pointwise Wilson intervals from the published counts. They treat the threshold as fixed and ignore its own estimation noise.
-- All intervals are conditional on this data snapshot and its unknown provenance. They are not prediction intervals for another lending population.
+- All intervals are conditional on this data snapshot and its unverified original source. They are not prediction intervals for another lending population.
 
 ## 6. Ranking quality versus real-world utility
 

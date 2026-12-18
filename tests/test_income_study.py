@@ -26,6 +26,19 @@ class IncomeStudyTests(unittest.TestCase):
         self.assertLess(row["recall_ci_low"], 1)
         self.assertIsNone(group_metrics(y, p, 1)["precision"])
 
+    def test_slices_without_defaults_or_alerts_report_undefined_metrics(self) -> None:
+        # Regression: F2 used to raise ZeroDivisionError with no defaults and no alerts.
+        row = group_metrics(pd.Series([0, 0, 0]), np.array([.1, .2, .3]), .5)
+        self.assertEqual([row[k] for k in ("tp", "fp", "tn", "fn")], [0, 0, 3, 0])
+        for key in ("f2", "precision", "recall", "fnr", "roc_auc", "average_precision"):
+            self.assertIsNone(row[key], key)
+        self.assertEqual(row["fpr"], 0)
+        self.assertAlmostEqual(row["brier_score"], (.01 + .04 + .09) / 3)
+        only_defaults = group_metrics(pd.Series([1, 1]), np.array([.2, .7]), .5)
+        self.assertEqual(only_defaults["f2"], 5 / 9)
+        self.assertIsNone(only_defaults["fpr"])
+        self.assertIsNone(only_defaults["roc_auc"])
+
     def test_extreme_difference_has_finite_nonzero_interval_width(self) -> None:
         gap, low, high = difference_interval((54, 54), (49, 525))
         self.assertAlmostEqual(gap, 1 - 49 / 525)
@@ -39,3 +52,7 @@ class IncomeStudyTests(unittest.TestCase):
         self.assertEqual(ablated_columns, [c for c in raw_columns if c != "annual_income"])
         self.assertIn("annual_income", raw_columns)
         self.assertEqual(ablated["model"].get_params(), raw["model"].get_params())
+
+
+if __name__ == "__main__":
+    unittest.main()

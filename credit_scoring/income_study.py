@@ -3,14 +3,20 @@
 import argparse
 from hashlib import file_digest, sha256
 import json
+import logging
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import PercentFormatter
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.calibration import CalibratedClassifierCV
 from sklearn.inspection import permutation_importance
+from sklearn.metrics import log_loss
 from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from threadpoolctl import threadpool_limits
@@ -21,12 +27,11 @@ from .data import FEATURES, NUMERIC, TARGET, load_dataset, source_fingerprints, 
 from .evaluation import Probabilities, bootstrap_intervals, probability_metrics
 from .validate import assign_bins, reference_predictions, reliability, wilson
 
-import matplotlib.pyplot as plt
-from matplotlib.ticker import PercentFormatter
-
 INCOME = "annual_income"
 GROUPS = (1, 2, 3, 4)
 PERMUTATIONS = 16
+
+logger = logging.getLogger(__name__)
 
 
 def income_groups(X: pd.DataFrame, cuts: list[float]) -> np.ndarray:
@@ -37,7 +42,12 @@ def income_groups(X: pd.DataFrame, cuts: list[float]) -> np.ndarray:
 
 
 def group_metrics(y: pd.Series, p: Probabilities, threshold: float) -> dict:
-    """Compute confusion counts and Wilson intervals using explicit class denominators."""
+    """Compute confusion counts and Wilson intervals using explicit class denominators.
+
+    Quantities with a zero denominator are None: rates for an absent class,
+    ranking metrics when only one class is present, and F2 when there are no
+    defaults and no alerts.
+    """
     actual = y.to_numpy() == 1
     flagged = p >= threshold
     tp = int(np.count_nonzero(actual & flagged))
@@ -57,8 +67,16 @@ def group_metrics(y: pd.Series, p: Probabilities, threshold: float) -> dict:
     ):
         row[name] = numerator / denominator if denominator else None
         row[f"{name}_ci_low"], row[f"{name}_ci_high"] = wilson(numerator, denominator)
-    row.update(probability_metrics(y, p))
-    row["f2"] = 5 * tp / (5 * tp + 4 * fn + fp)
+    if 0 < tp + fn < len(y):
+        row.update(probability_metrics(y, p))
+    else:
+        row.update({
+            "roc_auc": None, "pr_auc": None, "average_precision": None,
+            "brier_score": float(np.mean((actual.astype(float) - p) ** 2)),
+            "log_loss": float(log_loss(y, p, labels=[0, 1])), "mean_probability": float(p.mean()),
+        })
+    f2_denominator = 5 * tp + 4 * fn + fp
+    row["f2"] = 5 * tp / f2_denominator if f2_denominator else None
     return row
 
 
@@ -80,6 +98,8 @@ def holdout_profiles(
     for group in GROUPS:
         mask = groups == group
         actual, probabilities = y.iloc[mask], p[mask]
+        if not 0 < int(actual.sum()) < len(actual):
+            raise ValueError(f"Income quartile {group} needs both defaults and nondefaults on the holdout")
         point = group_metrics(actual, probabilities, threshold)
         baseline = np.mean((actual.to_numpy() - training_rates[group])**2)
         point["training_quartile_default_rate"] = training_rates[group]
@@ -264,8 +284,8 @@ def run(data_dir: Path, model: Path, reference_path: Path, prior_path: Path, out
     """Verify the original benchmark and write the separate income study."""
     if output.exists():
         raise FileExistsError(f"Output already exists: {output}")
-    reference = json.loads(reference_path.read_text())
-    prior = json.loads(prior_path.read_text())
+    reference = json.loads(reference_path.read_text(encoding="utf-8"))
+    prior = json.loads(prior_path.read_text(encoding="utf-8"))
     fingerprints = source_fingerprints(data_dir)
     model_hash = file_hash(model)
     if (fingerprints != reference["source_sha256"] or fingerprints != prior["source_sha256"]
@@ -276,7 +296,7 @@ def run(data_dir: Path, model: Path, reference_path: Path, prior_path: Path, out
     if artifact.threshold != prior["threshold"] or list(FEATURES) != reference["features"]:
         raise ValueError("Feature schema or threshold differs from the frozen benchmark")
 
-    print("Checking frozen reference predictions and original income cutoffs", flush=True)
+    logger.info("Checking frozen reference predictions and original income cutoffs")
     X, y = load_dataset(data_dir)
     if source_fingerprints(data_dir) != fingerprints:
         raise ValueError("Source files changed while loading")
@@ -311,11 +331,11 @@ def run(data_dir: Path, model: Path, reference_path: Path, prior_path: Path, out
         q4_edges = np.unique(np.r_[0, np.quantile(p_val[group_val == 4], [.25, .5, .75]), threshold, 1])
         q4_calibration = pd.DataFrame(reliability(y_test.iloc[group_test == 4], p_test[group_test == 4], q4_edges))
         raw = artifact.estimator.calibrated_classifiers_[0].estimator
-        print("Measuring feature contribution on validation", flush=True)
+        logger.info("Measuring feature contribution on validation")
         importance = permutation_by_group(val, y_val, group_val, artifact, config.seed)
         masking = income_masking(val, y_val, p_val, group_val, artifact)
         interactions = interaction_diagnostics(val, group_val, raw)
-        print("Fitting the income-excluded comparator on training rows", flush=True)
+        logger.info("Fitting the income-excluded comparator on training rows")
         alternative = ablation(train, y_train, val, y_val, p_val, group_val, raw, threshold, config)
 
     legacy_path = data_dir / "merged.csv"
@@ -364,6 +384,7 @@ def main() -> None:
     parser.add_argument("--validation-manifest", type=Path, default=Path("reports/validation/manifest.json"))
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/income-study"))
     args = parser.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     try:
         run(args.data_dir, args.model, args.reference_metrics, args.validation_manifest, args.output_dir)
     except (OSError, ValueError, KeyError) as error:
